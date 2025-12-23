@@ -161,19 +161,24 @@ class GameUI(object):
         Start the game of Go. Two players alternate turns placing stones on the board
         until the game is over.
         '''
-        while not self.game.is_over():
-            is_turn_over = False
-            self.game.render_board()
+        try:
+            while not self.game.is_over():
+                is_turn_over = False
+                self.game.render_board()
 
-            while not is_turn_over:
-                move = self._prompt_move()
-                if move == 'pass':
-                    self.game.pass_turn()
-                    is_turn_over = True
-                else:
-                    is_turn_over = self._place_stone(move)
+                while not is_turn_over:
+                    move = self._prompt_move()
+                    if move == 'pass':
+                        self.game.pass_turn()
+                        is_turn_over = True
+                    else:
+                        is_turn_over = self._place_stone(move)
 
-            self._switch_turns()
+                self._switch_turns()
+        except KeyboardInterrupt as e:
+            print("Quitting game...")
+            self._display_result()
+            return
 
         self._display_result()
 
