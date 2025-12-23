@@ -3,4 +3,4 @@ white_stone: w
 board_size: 9
 enable_self_destruct: False
 ai:
-  enabled: False
+  enabled: True
