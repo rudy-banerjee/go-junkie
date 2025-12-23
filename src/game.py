@@ -3,6 +3,7 @@ from src.utils import Stone, make_2d_array
 from src.group import Group, GroupManager
 from src.exceptions import (
     SelfDestructException, KoException, InvalidInputException)
+from src.bot import Bot
 
 class Game(object):
     '''
@@ -46,6 +47,18 @@ class Game(object):
         Check if the game is over (only if there are two consecutive passes)
         '''
         return self.count_pass >= 2
+    
+    def is_valid_input(self, x, y):
+        is_within_bounds = self.is_within_bounds(y, x)
+        is_empty = self.board[y][x] == Stone.EMPTY
+
+        # Catch rule error
+        try:
+            self._place_stone(x=x, y=y)
+            self.board.remove_stone()
+        except Exception as e:
+            return False
+        return is_within_bounds and is_empty
     
     def is_within_bounds(self, y, x):
         '''
@@ -149,6 +162,8 @@ class GameUI(object):
     Main interface between the game and the players
     '''
     def __init__(self, config):
+        # the config object
+        self.config = config
 
         # the game object
         self.game = Game(config)
@@ -156,18 +171,27 @@ class GameUI(object):
         # store which player's turn it is
         self.turn = Stone.BLACK
 
+        # check if AI is enabled, will alwaus be white for now
+        self.ai_enabled = config['ai']['enabled']
+
     def play(self):
         '''
         Start the game of Go. Two players alternate turns placing stones on the board
         until the game is over.
         '''
+        bot = None
+        if self.ai_enabled:
+            bot = Bot(self.config, Stone.WHITE)
         try:
             while not self.game.is_over():
                 is_turn_over = False
                 self.game.render_board()
 
                 while not is_turn_over:
-                    move = self._prompt_move()
+                    if self.ai_enabled and self.turn == Stone.WHITE:
+                        move = bot.make_move(self.game)
+                    else:
+                        move = self._prompt_move()
                     if move == 'pass':
                         self.game.pass_turn()
                         is_turn_over = True
