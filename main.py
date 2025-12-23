@@ -1,6 +1,6 @@
 import yaml
 from src.board import Board
-from src.game import GameUI
+from src.game_ui import GameUI
 
 def main(config):
     game = GameUI(config)
