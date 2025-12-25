@@ -76,6 +76,9 @@ class Game(object):
         '''
         if stone == Stone.EMPTY:
             return
+        if self.board[y, x] != Stone.EMPTY:
+            raise Exception("Spot occupied")
+        
         self.board.place_stone(stone, y, x)
 
         try:
