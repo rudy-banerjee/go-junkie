@@ -107,12 +107,6 @@ class Game(object):
         '''
         return self.gm._num_captured_stones[Stone.WHITE]
 
-    def render_board(self):
-        '''
-        Render the board
-        '''
-        self.board._render()
-
     def get_scores(self):
         '''
         Return the score of black and white.

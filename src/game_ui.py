@@ -1,3 +1,5 @@
+from raylibpy import *
+
 from src.game import Game
 from src.utils import Stone
 from src.bot import Bot
@@ -19,7 +21,161 @@ class GameUI(object):
         # check if AI is enabled, will alwaus be white for now
         self.ai_enabled = config['ai']['enabled']
 
+        self.window_width = 1280
+        self.window_height = 720
+
     def play(self):
+        init_window(self.window_width, self.window_height, b"Go Game - raylib-py")
+        set_target_fps(60)
+
+        circle_corner = (100, 100)
+        circle_pixel_size = 10
+        mouse_down = False
+
+        while not window_should_close(): # Main game loop
+            begin_drawing()
+            clear_background(BEIGE)
+            if is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+                mouse_down = True
+            elif is_mouse_button_released(MOUSE_BUTTON_LEFT):
+                mouse_down = False
+
+            width = 50
+
+            self._draw_empty_circle((100, 100), width, WHITE)
+            self._draw_full_circle((100 + width * 2, 100), width, WHITE)
+            
+            if mouse_down:
+                self._draw_full_circle((100 + width, 100 + width), width, BLACK)
+            else:
+                self._draw_empty_circle((100 + width, 100 + width), width, BLACK)
+
+            self._draw_empty_circle((100, 100 + width * 2), width, BLACK)
+            self._draw_full_circle((100 + width * 2, 100 + width * 2), width, BLACK)
+
+            board_corner = (500, 100)
+            for i in range(9):
+                draw_text(f"{i}", 500 + width/2 + width * i, 65, width/2, BLACK)
+            for i in range(9):
+                for j in range(9):
+                    self._draw_empty_circle(
+                        (500 + width * i, 100 + width * j),
+                        width,
+                        WHITE if (j + i * 9) % 2 == 0 else BLACK
+                    )
+
+            end_drawing()
+        close_window()
+    
+    def _draw_empty_circle(self, corner, size, color):
+        width = size / 8
+        # Draw horizontal bars
+        draw_rectangle(
+            corner[0] + width * 2,
+            corner[1],
+            width * 4,
+            width * 1,
+            color
+        )
+        draw_rectangle(
+            corner[0] + width * 2,
+            corner[1] + width * 7,
+            width * 4,
+            width if size % 8 == 0 else width + 1,
+            color
+        )
+
+        # Draw vertical bars
+        draw_rectangle(
+            corner[0],
+            corner[1] + width * 2,
+            width * 1,
+            width * 4,
+            color
+        )
+        draw_rectangle(
+            corner[0] + width * 7,
+            corner[1] + width * 2,
+            width if size % 8 == 0 else width + 1,  # Hack, Partial pixels aren't rendered
+            width * 4,
+            color
+        )
+
+        # Draw corners
+        draw_rectangle(
+            corner[0] + width * 1,
+            corner[1] + width * 1,
+            width,
+            width,
+            color
+        )
+        draw_rectangle(
+            corner[0] + width * 1,
+            corner[1] + width * 6,
+            width,
+            width,
+            color
+        )
+        draw_rectangle(
+            corner[0] + width * 6,
+            corner[1] + width * 1,
+            width,
+            width,
+            color
+        )
+        draw_rectangle(
+            corner[0] + width * 6,
+            corner[1] + width * 6,
+            width,
+            width,
+            color
+        )
+    
+    def _draw_full_circle(self, corner, size, color):
+        width = size / 8
+        # Draw horizontal bars
+        draw_rectangle(
+            corner[0] + width * 2,
+            corner[1],
+            width * 4,
+            width * 1,
+            color
+        )
+
+        # Draw horizontal bars
+        draw_rectangle(
+            corner[0] + width,
+            corner[1] + width,
+            width * 6,
+            width if size % 8 == 0 else width + 1,
+            color
+        )
+
+        draw_rectangle(
+            corner[0],
+            corner[1] + width * 2,
+            width * 8,
+            width * 4,
+            color
+        )
+
+        draw_rectangle(
+            corner[0] + width * 1,
+            corner[1] + width * 6,
+            width * 6,
+            width * 1,
+            color
+        )
+
+        draw_rectangle(
+            corner[0] + width * 2,
+            corner[1] + width * 7,
+            width * 4,
+            width if size % 8 == 0 else width + 1,
+            color
+        )
+
+    def _play(self):
         '''
         Start the game of Go. Two players alternate turns placing stones on the board
         until the game is over.
